@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PORTFOLIO - Ahiru-chan Official</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Italiana&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <!-- Three.js (Background Animation) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #4a4a4a;
+            --text-body: #5a5a5a;
+            --accent-yellow: #fff3b0;
+            --accent-orange: #ffb347;
+            --bg-color: #fffdf5;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.5);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Zen Kaku Gothic New', sans-serif;
+            color: var(--primary-color);
+            line-height: 1.8;
+            overflow-x: hidden;
+        }
+
+        /* ----------------------------------
+           Canvas Background
+        ---------------------------------- */
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* ----------------------------------
+           Layout Structure
+        ---------------------------------- */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+        }
+
+        .hero-title {
+            font-family: 'Italiana', serif;
+            font-size: clamp(3rem, 10vw, 6rem);
+            letter-spacing: 0.1em;
+            margin-bottom: 0.5rem;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeIn 1.5s forwards 0.5s;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            letter-spacing: 0.3em;
+            color: var(--accent-orange);
+            opacity: 0;
+            animation: fadeIn 1.5s forwards 1s;
+        }
+
+        /* ----------------------------------
+           Sections
+        ---------------------------------- */
+        section {
+            padding: 100px 0;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 1s ease-out;
+        }
+
+        section.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .section-title {
+            font-family: 'Italiana', serif;
+            font-size: 2.5rem;
+            margin-bottom: 3rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 1px;
+            background: var(--accent-orange);
+        }
+
+        /* ----------------------------------
+           Profile Card
+        ---------------------------------- */
+        .profile-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 50px;
+            display: grid;
+            grid-template-columns: 1fr 1.5fr;
+            gap: 40px;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.03);
+        }
+
+        .profile-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: var(--accent-yellow);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 5rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .profile-image::before {
+            content: '🐥';
+        }
+
+        .profile-info h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: var(--accent-orange);
+        }
+
+        .profile-tagline {
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: block;
+            border-left: 3px solid var(--accent-yellow);
+            padding-left: 15px;
+        }
+
+        /* ----------------------------------
+           Hobby Grid
+        ---------------------------------- */
+        .hobby-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .hobby-item {
+            background: var(--glass-bg);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .hobby-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .hobby-icon {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        /* ----------------------------------
+           Form
+        ---------------------------------- */
+        .contact-form {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--glass-bg);
+            padding: 40px;
+            border-radius: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background: rgba(255,255,255,0.5);
+            font-family: inherit;
+        }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            background: var(--accent-orange);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: opacity 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.8;
+        }
+
+        #status-message {
+            margin-top: 15px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+
+        /* ----------------------------------
+           Animations
+        ---------------------------------- */
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .profile-card {
+                grid-template-columns: 1fr;
+                padding: 30px;
+                text-align: center;
+            }
+            .profile-image {
+                width: 150px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <header>
+        <h1 class="hero-title">Ahiru-chan</h1>
+        <p class="hero-subtitle">CUTE & COMFY LIFE</p>
+    </header>
+
+    <div class="container">
+        <!-- ABOUT -->
+        <section id="about">
+            <h2 class="section-title">About Me</h2>
+            <div class="profile-card">
+                <div class="profile-image"></div>
+                <div class="profile-info">
+                    <h3>Ahiru-chan</h3>
+                    <span class="profile-tagline">"I have my cute hip"</span>
+                    <p>
+                        ふわふわでまるいフォルムが自慢のアヒルです。<br>
+                        チャームポイントは、みんなに褒められる「キュートなお尻」。<br>
+                        のんびりした性格ですが、実はお歌には情熱を持っています。
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- LIFESTYLE -->
+        <section id="lifestyle">
+            <h2 class="section-title">My Favorite Things</h2>
+            <div class="hobby-grid">
+                <div class="hobby-item">
+                    <span class="hobby-icon">😴</span>
+                    <h4>ぬくぬくお昼寝</h4>
+                    <p>おひさまの光を浴びながら、ぬくぬくとお昼寝する時間が何よりの幸せです。</p>
+                </div>
+                <div class="hobby-item">
+                    <span class="hobby-icon">🎤</span>
+                    <h4>お歌の練習</h4>
+                    <p>高温が響くカラオケで、日々お歌の練習に励んでいます。いつか大きなステージで歌いたいな。</p>
+                </div>
+                <div class="hobby-item">
+                    <span class="hobby-icon">🎁</span>
+                    <h4>グッズ集め</h4>
+                    <p>自分に似ているアヒルグッズを見つけると、ついつい仲間だと思って連れて帰っちゃいます。</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CONTACT (GAS Integration) -->
+        <section id="contact">
+            <h2 class="section-title">Contact</h2>
+            <div class="contact-form">
+                <form id="gas-form">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" name="name" placeholder="お名前" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Message</label>
+                        <textarea name="message" rows="4" placeholder="メッセージをどうぞ" required></textarea>
+                    </div>
+                    <button type="submit" id="submit-btn">メッセージを送る</button>
+                </form>
+                <div id="status-message"></div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        // ----------------------------------------------------
+        // Three.js Background (Soft Floating Bubbles)
+        // ----------------------------------------------------
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('bg-canvas'), alpha: true, antialias: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        const geometries = [new THREE.SphereGeometry(1, 32, 32)];
+        const material = new THREE.MeshPhongMaterial({ color: 0xfff3b0, transparent: true, opacity: 0.4 });
+        const spheres = [];
+
+        for (let i = 0; i < 20; i++) {
+            const sphere = new THREE.Mesh(geometries[0], material);
+            sphere.position.set(
+                (Math.random() - 0.5) * 20,
+                (Math.random() - 0.5) * 20,
+                (Math.random() - 0.5) * 20
+            );
+            const scale = Math.random() * 0.5 + 0.2;
+            sphere.scale.set(scale, scale, scale);
+            sphere.userData.velocity = new THREE.Vector3(
+                (Math.random() - 0.5) * 0.01,
+                (Math.random() - 0.5) * 0.01,
+                (Math.random() - 0.5) * 0.01
+            );
+            scene.add(sphere);
+            spheres.push(sphere);
+        }
+
+        const light = new THREE.DirectionalLight(0xffffff, 1);
+        light.position.set(5, 5, 5);
+        scene.add(light);
+        scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+
+        camera.position.z = 10;
+
+        function animate() {
+            requestAnimationFrame(animate);
+            spheres.forEach(s => {
+                s.position.add(s.userData.velocity);
+                if (Math.abs(s.position.x) > 10) s.userData.velocity.x *= -1;
+                if (Math.abs(s.position.y) > 10) s.userData.velocity.y *= -1;
+            });
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // ----------------------------------------------------
+        // Scroll Animation Observer
+        // ----------------------------------------------------
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('section').forEach(section => {
+            observer.observe(section);
+        });
+
+        // ----------------------------------------------------
+        // GAS Form Integration
+        // ----------------------------------------------------
+        const form = document.getElementById('gas-form');
+        const statusMsg = document.getElementById('status-message');
+        const submitBtn = document.getElementById('submit-btn');
+        const GAS_URL = "https://script.google.com/macros/s/AKfycbze5Fv_oVHHWqR1z4aeh5OPkB7U_ZANRznFGQaZZmnzHeSb_ldEI8EDhzMPf5Pd6fjIlA/exec";
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            statusMsg.textContent = "送信中...";
+            statusMsg.style.color = "var(--primary-color)";
+
+            const formData = new FormData(form);
+            const data = Object.fromEntries(formData.entries());
+
+            try {
+                // Using fetch with no-cors if standard CORS fails, 
+                // but usually for GAS it's better to use JSONP or handle CORS in script.
+                // We'll try the standard approach first.
+                await fetch(GAS_URL, {
+                    method: 'POST',
+                    mode: 'no-cors', // Standard for GAS simple posts
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                statusMsg.textContent = "ありがとうございます！メッセージが届きました🐥";
+                statusMsg.style.color = "green";
+                form.reset();
+            } catch (error) {
+                statusMsg.textContent = "エラーが発生しました。もう一度お試しください。";
+                statusMsg.style.color = "red";
+                console.error(error);
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
